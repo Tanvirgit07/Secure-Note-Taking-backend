@@ -21,15 +21,7 @@ export const createApp = () => {
   );
   app.use(express.json());
 
-  // Simple clean logger
-  app.use((req, res, next) => {
-    const start = Date.now();
-    res.on('finish', () => {
-      const duration = Date.now() - start;
-      console.log(`[${req.method}] ${req.originalUrl} -> ${res.statusCode} (${duration}ms)`);
-    });
-    next();
-  });
+
 
   // Health check endpoint
   app.get('/api/health', (req, res) => {
@@ -37,11 +29,21 @@ export const createApp = () => {
   });
 
   // Mount Domain Modules (Modular Monolithic Architecture)
+  // Supports both /api/v1 and /api prefixes seamlessly
   app.use('/api/v1/auth', authRoutes);
+  app.use('/api/auth', authRoutes);
+
   app.use('/api/v1/users', userRoutes);
+  app.use('/api/users', userRoutes);
+
   app.use('/api/v1/notes', noteRoutes);
+  app.use('/api/notes', noteRoutes);
+
   app.use('/api/v1/posts', postRoutes);
+  app.use('/api/posts', postRoutes);
+
   app.use('/api/v1/admin', adminRoutes);
+  app.use('/api/admin', adminRoutes);
 
   // 404 Handler for undefined routes
   app.use((req, res, next) => {
